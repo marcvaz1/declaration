@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FISH</title>
+
+  <!-- Pixel font from Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <!-- Firebase (loaded from CDN — no npm needed) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+  <!-- Our styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════
+       HOME SCREEN
+       The first thing players see. Two buttons: Create or Join.
+       ══════════════════════════════════════════════════════ -->
+  <div id="screen-home" class="screen active">
+    <div class="home-title">FISH</div>
+    <div class="home-sub">LITERATURE CARD GAME</div>
+    <div class="px-div"></div>
+    <div class="home-btns">
+      <button class="btn btn-green"  onclick="openCreate()">▶ CREATE GAME</button>
+      <button class="btn btn-orange" onclick="openJoin()">▶ JOIN GAME</button>
+    </div>
+    <div style="font-size:6px;color:#444;text-align:center;margin-top:16px;line-height:2">
+      6 PLAYERS · 8 HALF-SUITS · NO APP NEEDED
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       MODALS (popup dialogs)
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- Create game dialog -->
+  <div id="modal-create" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title">CREATE GAME</div>
+      <div>
+        <div class="modal-label">YOUR NAME (MAX 10)</div>
+        <input type="text" id="inp-cname" maxlength="10" placeholder="PLAYER1" autocomplete="off">
+      </div>
+      <button class="btn btn-green" onclick="doCreate()">▶ CREATE</button>
+      <button class="btn btn-red"   onclick="closeModals()" style="font-size:8px">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- Join game dialog -->
+  <div id="modal-join" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-title">JOIN GAME</div>
+      <div>
+        <div class="modal-label">ROOM CODE</div>
+        <input type="text" id="inp-jcode" maxlength="4" placeholder="ABCD" autocomplete="off"
+               style="letter-spacing:8px;font-size:20px;text-align:center">
+      </div>
+      <div>
+        <div class="modal-label">YOUR NAME (MAX 10)</div>
+        <input type="text" id="inp-jname" maxlength="10" placeholder="PLAYER" autocomplete="off">
+      </div>
+      <button class="btn btn-orange" onclick="doJoin()">▶ JOIN</button>
+      <button class="btn btn-red"    onclick="closeModals()" style="font-size:8px">CANCEL</button>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       LOBBY SCREEN
+       Shows the room code and live list of joined players.
+       Creator sees START button once 6 players have joined.
+       ══════════════════════════════════════════════════════ -->
+  <div id="screen-lobby" class="screen">
+
+    <div class="lobby-header">
+      <div class="lobby-code-label">ROOM CODE</div>
+      <div class="lobby-code" id="lcode">----</div>
+      <div class="lobby-status" id="lstatus">WAITING...</div>
+    </div>
+
+    <!-- Player list is built dynamically by renderLobby() in game.js -->
+    <div class="lobby-players" id="lplayers"></div>
+
+    <div class="lobby-footer">
+      <button class="btn btn-green" id="start-btn" style="display:none" onclick="doStart()">
+        ▶ START GAME
+      </button>
+      <div class="lobby-wait" id="lwait">NEED 6 PLAYERS TO START</div>
+    </div>
+
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════════════
+       GAME SCREEN
+       The main gameplay screen shown to every player.
+       ══════════════════════════════════════════════════════ -->
+  <div id="screen-game" class="screen">
+
+    <!-- Top bar: whose turn, score, last action -->
+    <div class="gtop">
+      <div class="turn-bar" id="turn-bar">LOADING...</div>
+      <div class="score-row">
+        <span class="sa" id="sa">A: 0</span>
+        <span class="sc">|</span>
+        <span class="sb" id="sb">B: 0</span>
+        <span class="sc">—</span>
+        <span class="sc" id="sleft">8 LEFT</span>
+      </div>
+      <div class="last-act" id="last-act">—</div>
+    </div>
+
+    <!-- Row of player chips (one per player, shows card count) -->
+    <!-- Built dynamically by renderChips() in game.js -->
+    <div class="chips-row" id="chips-row"></div>
+
+    <!-- Hand + action panel container -->
+    <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0">
+
+      <!-- Your hand (cards dealt to you) -->
+      <!-- Built dynamically by renderHand() in game.js -->
+      <div class="hand-wrap">
+        <div class="hand-label">YOUR HAND — <span id="hcount">0</span> CARDS</div>
+        <div class="hand-grid" id="hand-grid"></div>
+      </div>
+
+      <!-- Action panel — only visible when it is YOUR turn -->
+      <div class="action-panel" id="action-panel">
+
+        <!-- Tab bar -->
+        <div class="tabs">
+          <button class="tab on" id="tab-ask"   onclick="switchTab('ask')">ASK</button>
+          <button class="tab"    id="tab-claim" onclick="switchTab('claim')">CLAIM</button>
+        </div>
+
+        <!-- ── ASK TAB ──────────────────────────────────
+             Step 1: pick a half-suit you hold a card in
+             Step 2: pick a card from it (one you DON'T have)
+             Step 3: pick an opponent to ask
+             ─────────────────────────────────────────── -->
+        <div class="tcontent on" id="tc-ask">
+          <div class="step-lbl">1. PICK HALF-SUIT (YOU HOLD A CARD IN)</div>
+          <!-- Built by renderHSPicker() -->
+          <div class="hs-grid" id="hs-pick"></div>
+
+          <div class="step-lbl">2. PICK CARD TO ASK FOR</div>
+          <!-- Built by renderCardPicker() -->
+          <div class="acard-grid" id="ac-pick"></div>
+
+          <div class="step-lbl">3. PICK OPPONENT TO ASK</div>
+          <!-- Built by renderOppPicker() -->
+          <div class="opp-row" id="opp-pick"></div>
+
+          <button class="btn btn-green" id="ask-btn" onclick="doAsk()" disabled style="font-size:9px">
+            ▶ ASK
+          </button>
+        </div>
+
+        <!-- ── CLAIM TAB ─────────────────────────────────
+             Step 1: pick a half-suit your team can claim
+             Step 2: assign each of the 6 cards to a teammate
+             ─────────────────────────────────────────── -->
+        <div class="tcontent" id="tc-claim">
+          <div class="step-lbl">1. PICK HALF-SUIT TO CLAIM</div>
+          <!-- Built by renderClaimHSPicker() -->
+          <div class="claim-hs-grid" id="chs-pick"></div>
+
+          <div class="step-lbl">2. ASSIGN EACH CARD TO A TEAMMATE</div>
+          <!-- Built by renderClaimList() -->
+          <div class="claim-list" id="clist"></div>
+
+          <button class="btn btn-yellow" id="claim-btn" onclick="doClaim()" disabled style="font-size:9px">
+            ▶ CONFIRM CLAIM
+          </button>
+        </div>
+
+      </div><!-- end action-panel -->
+    </div><!-- end hand+action container -->
+
+  </div><!-- end screen-game -->
+
+
+  <!-- ══════════════════════════════════════════════════════
+       OVERLAYS (appear on top of everything)
+       ══════════════════════════════════════════════════════ -->
+
+  <!-- Claim result banner (CORRECT / FAILED) -->
+  <div class="banner" id="banner">
+    <div class="bx" id="bx"><span id="btxt"></span></div>
+  </div>
+
+  <!-- Game over screen -->
+  <div class="gameover" id="gameover">
+    <div class="go-title">GAME OVER</div>
+    <div class="go-score">
+      <div class="sa" id="go-sa">TEAM A: 0</div>
+      <div class="sb" id="go-sb">TEAM B: 0</div>
+    </div>
+    <div class="go-winner" id="go-win"></div>
+    <button class="btn btn-yellow" onclick="location.reload()" style="max-width:240px;margin-top:10px">
+      PLAY AGAIN
+    </button>
+  </div>
+
+  <!-- Small error toast (bottom of screen) -->
+  <div class="err-toast" id="err-toast"></div>
+
+
+  <!-- Our game logic (loaded last so the DOM is ready) -->
+  <script src="game.js"></script>
+
+</body>
+</html>

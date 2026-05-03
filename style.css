@@ -1,0 +1,582 @@
+/* ============================================================
+   FISH — STYLES
+   ============================================================ */
+
+/* ---------- CSS VARIABLES (color palette) ---------- */
+:root {
+  --bg:     #0a0a0a;   /* main background */
+  --bg2:    #0d0d1e;   /* panel background */
+  --bg3:    #111128;   /* card background */
+  --green:  #00ff88;   /* team A color */
+  --orange: #ff6600;   /* team B color */
+  --yellow: #ffdd00;   /* highlights */
+  --cyan:   #00ddff;   /* info / blue suits */
+  --red:    #ff2244;   /* red suits / errors */
+  --white:  #ffffff;
+  --border: #252540;   /* default border */
+  --dim:    #333355;   /* dimmed border */
+}
+
+/* ---------- RESET ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ============================================================
+   SCREENS
+   Only the screen with class "active" is visible.
+   ============================================================ */
+.screen {
+  display: none;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.screen.active {
+  display: flex;
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 14px 20px;
+  border: 4px solid;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-align: center;
+  width: 100%;
+  transition: none;
+  display: block;
+}
+
+/* Green button — used for positive actions (create, ask, confirm) */
+.btn-green  { background: #001a0d; color: var(--green);  border-color: var(--green);  box-shadow: 4px 4px 0 #005522; }
+.btn-green:active  { box-shadow: 1px 1px 0 #005522; transform: translate(3px, 3px); }
+
+/* Orange button — used for join actions */
+.btn-orange { background: #1a0800; color: var(--orange); border-color: var(--orange); box-shadow: 4px 4px 0 #662200; }
+.btn-orange:active { box-shadow: 1px 1px 0 #662200; transform: translate(3px, 3px); }
+
+/* Yellow button — used for claims */
+.btn-yellow { background: #1a1100; color: var(--yellow); border-color: var(--yellow); box-shadow: 4px 4px 0 #665500; }
+.btn-yellow:active { box-shadow: 1px 1px 0 #665500; transform: translate(3px, 3px); }
+
+/* Red button — used for cancel */
+.btn-red    { background: #1a0008; color: var(--red);    border-color: var(--red);    box-shadow: 4px 4px 0 #660022; }
+.btn-red:active    { box-shadow: 1px 1px 0 #660022; transform: translate(3px, 3px); }
+
+/* Disabled state (shared by all button colors) */
+.btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   TEXT INPUT
+   ============================================================ */
+input[type=text] {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  background: var(--bg2);
+  color: var(--cyan);
+  border: 4px solid var(--border);
+  padding: 12px 10px;
+  width: 100%;
+  outline: none;
+  letter-spacing: 2px;
+}
+input[type=text]:focus {
+  border-color: var(--cyan);
+}
+
+/* ============================================================
+   MODAL (popup dialogs for Create / Join)
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .88);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.modal-overlay.active {
+  display: flex;
+}
+.modal-box {
+  background: var(--bg2);
+  border: 4px solid var(--yellow);
+  box-shadow: 6px 6px 0 #554400;
+  padding: 24px;
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.modal-title { font-size: 12px; color: var(--yellow); text-align: center; }
+.modal-label { font-size: 7px;  color: #888; margin-bottom: 6px; letter-spacing: 1px; }
+
+/* ============================================================
+   HOME SCREEN
+   ============================================================ */
+#screen-home {
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 40px 24px;
+}
+.home-title {
+  font-size: 52px;
+  color: var(--yellow);
+  letter-spacing: 6px;
+  text-align: center;
+  /* layered shadow gives the "3D pixel" effect */
+  text-shadow: 5px 5px 0 #665500, 10px 10px 0 #332200;
+}
+.home-sub {
+  font-size: 7px;
+  color: var(--cyan);
+  letter-spacing: 3px;
+  text-align: center;
+}
+.home-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 280px;
+}
+/* decorative pixel dashed divider */
+.px-div {
+  height: 4px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--border) 0, var(--border) 4px,
+    transparent 4px, transparent 8px
+  );
+  width: 100%;
+  max-width: 280px;
+}
+
+/* ============================================================
+   LOBBY SCREEN
+   ============================================================ */
+#screen-lobby { padding: 0; }
+
+.lobby-header {
+  background: var(--bg2);
+  border-bottom: 4px solid var(--border);
+  padding: 18px 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.lobby-code-label { font-size: 7px;  color: #666; letter-spacing: 2px; margin-bottom: 6px; }
+.lobby-code       { font-size: 32px; color: var(--yellow); letter-spacing: 8px; text-shadow: 3px 3px 0 #554400; }
+.lobby-status     { font-size: 7px;  color: #888; margin-top: 10px; }
+
+.lobby-players {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* One row per player in the lobby */
+.p-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 3px solid var(--border);
+  background: #0a0a18;
+}
+.p-card.ta { border-color: var(--green); }
+.p-card.tb { border-color: var(--orange); }
+.p-card.ta .p-team { color: var(--green); }
+.p-card.tb .p-team { color: var(--orange); }
+.p-num  { font-size: 8px; color: #555; width: 18px; flex-shrink: 0; }
+.p-name { font-size: 8px; flex: 1; }
+.p-team { font-size: 7px; }
+
+.lobby-footer {
+  padding: 16px;
+  border-top: 4px solid var(--border);
+  flex-shrink: 0;
+}
+.lobby-wait { font-size: 8px; color: #666; text-align: center; padding: 4px 0; }
+
+/* ============================================================
+   GAME SCREEN — animations
+   Flash the screen border when it becomes your turn
+   ============================================================ */
+#screen-game { flex-direction: column; overflow: hidden; }
+
+@keyframes flash-green {
+  0%   { box-shadow: inset 0 0 0 5px transparent; }
+  50%  { box-shadow: inset 0 0 0 5px var(--green); }
+  100% { box-shadow: inset 0 0 0 5px transparent; }
+}
+@keyframes flash-orange {
+  0%   { box-shadow: inset 0 0 0 5px transparent; }
+  50%  { box-shadow: inset 0 0 0 5px var(--orange); }
+  100% { box-shadow: inset 0 0 0 5px transparent; }
+}
+#screen-game.flash-a { animation: flash-green  .5s steps(1) 4; }
+#screen-game.flash-b { animation: flash-orange .5s steps(1) 4; }
+
+/* ============================================================
+   GAME SCREEN — top info panel
+   Shows: whose turn, score, last action
+   ============================================================ */
+.gtop {
+  background: var(--bg2);
+  border-bottom: 4px solid var(--border);
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.turn-bar {
+  font-size: 9px;
+  text-align: center;
+  padding: 6px 8px;
+  border: 3px solid var(--border);
+  letter-spacing: 1px;
+}
+.turn-bar.ta { color: var(--green);  border-color: var(--green);  background: #001a0d; }
+.turn-bar.tb { color: var(--orange); border-color: var(--orange); background: #1a0800; }
+
+.score-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 8px;
+}
+.sa { color: var(--green); }
+.sb { color: var(--orange); }
+.sc { color: #666; }
+
+.last-act {
+  font-size: 7px;
+  color: #aaa;
+  text-align: center;
+  padding: 5px 6px;
+  background: #080810;
+  border: 2px solid var(--border);
+  min-height: 22px;
+  word-break: break-word;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   GAME SCREEN — player chips row (one chip per player)
+   ============================================================ */
+.chips-row {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  background: #090914;
+  border-bottom: 3px solid var(--border);
+}
+.chips-row::-webkit-scrollbar { display: none; }
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 7px;
+  border: 2px solid var(--dim);
+  min-width: 58px;
+  font-size: 6px;
+  background: var(--bg2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.chip.ta { border-color: rgba(0, 255, 136, .3); }
+.chip.tb { border-color: rgba(255, 102, 0,   .3); }
+
+/* highlight whose turn it is */
+.chip.active-turn.ta { border-color: var(--green);  background: #001a0d; }
+.chip.active-turn.tb { border-color: var(--orange); background: #1a0800; }
+
+.chip-name.ta { color: var(--green); }
+.chip-name.tb { color: var(--orange); }
+.chip-cnt     { color: #777; }
+.chip-you     { color: var(--yellow); font-size: 5px; }
+
+/* ============================================================
+   GAME SCREEN — hand (your cards)
+   ============================================================ */
+.hand-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px 10px;
+  gap: 6px;
+}
+.hand-label {
+  font-size: 7px;
+  color: #666;
+  text-align: center;
+  flex-shrink: 0;
+}
+.hand-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  overflow-y: auto;
+  flex: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Individual card tile */
+.card {
+  aspect-ratio: 2 / 3;
+  background: var(--bg3);
+  border: 3px solid var(--dim);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px;
+  cursor: pointer;
+  user-select: none;
+}
+/* Red suits (hearts/diamonds) */
+.card.H, .card.D { border-color: #662233; }
+.card.H .c-rank, .card.D .c-rank { color: var(--red); }
+.card.H .c-suit, .card.D .c-suit { color: var(--red); }
+
+/* Blue/black suits (spades/clubs) */
+.card.S, .card.C { border-color: #223366; }
+.card.S .c-rank, .card.C .c-rank { color: var(--cyan); }
+.card.S .c-suit, .card.C .c-suit { color: var(--cyan); }
+
+/* Selected state (when tapped to pre-fill ask) */
+.card.sel {
+  border-color: var(--yellow) !important;
+  background: #1a1a00;
+  box-shadow: 2px 2px 0 var(--yellow);
+}
+.c-rank { font-size: 12px; line-height: 1; }
+.c-suit { font-size: 16px; text-align: right; line-height: 1; }
+
+/* ============================================================
+   ACTION PANEL (ASK + CLAIM tabs)
+   Only visible when it is your turn
+   ============================================================ */
+.action-panel {
+  display: none;        /* hidden by default */
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px 10px;
+  background: #06060f;
+  border-top: 4px solid var(--border);
+  flex-shrink: 0;
+  max-height: 55vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.action-panel.open { display: flex; }   /* shown when it's your turn */
+
+/* Tab bar (ASK / CLAIM) */
+.tabs { display: flex; gap: 8px; flex-shrink: 0; }
+.tab {
+  flex: 1;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 9px 4px;
+  border: 3px solid var(--border);
+  background: var(--bg2);
+  color: #666;
+  cursor: pointer;
+}
+.tab.on { color: var(--yellow); border-color: var(--yellow); background: #1a1a00; }
+
+/* Tab content panels */
+.tcontent     { display: none;  flex-direction: column; gap: 7px; }
+.tcontent.on  { display: flex; }
+.step-lbl     { font-size: 6px; color: #777; letter-spacing: 1px; margin-bottom: 2px; }
+
+/* --- Half-suit picker (step 1 of ASK and step 1 of CLAIM) --- */
+.hs-grid       { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.claim-hs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+.hs-btn, .claim-hs-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 6px;
+  padding: 6px 3px;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  color: #555;
+  cursor: pointer;
+  text-align: center;
+}
+/* half-suit button you hold a card in */
+.hs-btn.hc { color: var(--cyan); border-color: #223399; }
+/* half-suit claimable by your team */
+.claim-hs-btn.claimable { color: var(--green); border-color: rgba(0, 255, 136, .35); }
+/* selected state */
+.hs-btn.sel, .claim-hs-btn.sel {
+  color: var(--yellow) !important;
+  border-color: var(--yellow) !important;
+  background: #1a1a00;
+}
+.hs-btn:disabled, .claim-hs-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+/* --- Card picker (step 2 of ASK — pick which card to ask for) --- */
+.acard-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.acard-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 5px 2px;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  color: #444;          /* dimmed = you already own it, can't ask for it */
+  cursor: not-allowed;
+  text-align: center;
+}
+.acard-btn.askable      { color: var(--white); border-color: #444; cursor: pointer; }
+.acard-btn.askable.rc   { color: var(--red); }    /* red suit */
+.acard-btn.askable.bc   { color: var(--cyan); }   /* black suit */
+.acard-btn.sel          { border-color: var(--yellow) !important; background: #1a1a00 !important; }
+
+/* --- Opponent picker (step 3 of ASK) --- */
+.opp-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.opp-btn {
+  flex: 1;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 8px 4px;
+  border: 2px solid rgba(255, 102, 0, .3);
+  background: #100800;
+  color: var(--orange);
+  cursor: pointer;
+  text-align: center;
+  min-width: 70px;
+}
+.opp-btn.sel      { border-color: var(--orange); background: #1a0a00; }
+.opp-btn:disabled { opacity: .3; cursor: not-allowed; }
+
+/* --- Claim assign list (step 2 of CLAIM — assign each card to a teammate) --- */
+.claim-list  { display: flex; flex-direction: column; gap: 5px; }
+.claim-row   { display: flex; align-items: center; gap: 6px; }
+.claim-clbl  { width: 36px; font-size: 7px; flex-shrink: 0; }
+.claim-clbl.rc { color: var(--red); }
+.claim-clbl.bc { color: var(--cyan); }
+.claim-psels { display: flex; gap: 3px; flex: 1; }
+.cp-btn {
+  flex: 1;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 5px;
+  padding: 5px 2px;
+  border: 2px solid var(--border);
+  background: var(--bg2);
+  color: #666;
+  cursor: pointer;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cp-btn.sel { color: var(--green) !important; border-color: var(--green) !important; background: #001a0d; }
+
+/* ============================================================
+   RESULT BANNER (claim correct / claim failed popup)
+   ============================================================ */
+.banner {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, .92);
+}
+.banner.show { display: flex; }
+.bx {
+  font-size: 13px;
+  text-align: center;
+  padding: 28px 24px;
+  border: 6px solid;
+  line-height: 2.4;
+}
+.bx.ok   { color: var(--green); border-color: var(--green); background: #001a0d; box-shadow: 6px 6px 0 #005522; }
+.bx.fail { color: var(--red);   border-color: var(--red);   background: #1a0008; box-shadow: 6px 6px 0 #660022; }
+
+/* ============================================================
+   GAME OVER overlay
+   ============================================================ */
+.gameover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, .96);
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  padding: 30px;
+}
+.gameover.show { display: flex; }
+.go-title  { font-size: 22px; color: var(--yellow); text-align: center; text-shadow: 4px 4px 0 #554400; }
+.go-score  { font-size: 14px; text-align: center; line-height: 2.4; }
+.go-winner { font-size: 16px; text-align: center; }
+
+/* ============================================================
+   ERROR TOAST (small error message at bottom of screen)
+   ============================================================ */
+.err-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a0000;
+  border: 3px solid var(--red);
+  color: var(--red);
+  font-size: 7px;
+  padding: 10px 14px;
+  z-index: 400;
+  display: none;
+  text-align: center;
+  max-width: 300px;
+}
+.err-toast.show { display: block; }
+
+/* ============================================================
+   SCROLLBAR (thin pixel style)
+   ============================================================ */
+::-webkit-scrollbar        { width: 3px; height: 3px; }
+::-webkit-scrollbar-track  { background: var(--bg); }
+::-webkit-scrollbar-thumb  { background: var(--dim); }
